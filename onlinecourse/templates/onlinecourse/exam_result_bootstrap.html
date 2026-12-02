@@ -47,7 +47,7 @@
     <div class="card mb-3">
 
         <div class="card-header">
-            <h5>{{ question.content }}</h5>
+            <h5>{{ question.question_text }}</h5>
         </div>
 
         <div class="card-body">
@@ -57,20 +57,20 @@
                 {% if choice.id in choices %}
                     {% if choice.is_correct %}
                     <div class="text-success">
-                        Correct answer: {{ choice.content }}
+                        Correct answer: {{ choice.choice_text }}
                     </div>
                     {% else %}
                     <div class="text-danger">
-                        Incorrect answer: {{ choice.content }}
+                        Incorrect answer: {{ choice.choice_text }}
                     </div>
                     {% endif %}
                 {% else %}
                     {% if choice.is_correct %}
                     <div class="text-warning">
-                        Not selected: {{ choice.content }}
+                        Not selected: {{ choice.choice_text }}
                     </div>
                     {% else %}
-                    <div>{{ choice.content }}</div>
+                    <div>{{ choice.choice_text }}</div>
                     {% endif %}
                 {% endif %}
 

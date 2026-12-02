@@ -66,7 +66,7 @@
         {% for question in course.question_set.all %}
         <div class="card mb-3">
             <div class="card-header">
-                <h5>{{ question.content }}</h5>
+                <h5>{{ question.question_text }}</h5>
             </div>
 
             <div class="card-body">
@@ -77,7 +77,7 @@
                                class="form-check-input"
                                name="choice_{{ choice.id }}"
                                value="{{ choice.id }}">
-                        {{ choice.content }}
+                        {{ choice.choice_text }}
                     </label>
                 </div>
                 {% endfor %}
