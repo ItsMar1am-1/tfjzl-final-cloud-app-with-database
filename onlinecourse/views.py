@@ -134,3 +134,82 @@ def extract_answers(request):
 
 
 
+
+
+from .models import Question, Choice, Submission
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
+
+
+@login_required(login_url='/onlinecourse/login/')
+@require_POST
+def submit(request, course_id):
+    course = get_object_or_404(Course, pk=course_id)
+
+    enrollment = get_object_or_404(
+        Enrollment,
+        user=request.user,
+        course=course
+    )
+
+    selected_ids = extract_answers(request)
+
+    submission = Submission.objects.create(
+        enrollment=enrollment
+    )
+
+    choices = Choice.objects.filter(
+        id__in=selected_ids,
+        question__course=course
+    )
+
+    submission.choices.set(choices)
+
+    return redirect(
+        'onlinecourse:exam_result',
+        course_id=course.id,
+        submission_id=submission.id
+    )
+
+
+@login_required(login_url='/onlinecourse/login/')
+def show_exam_result(request, course_id, submission_id):
+    course = get_object_or_404(Course, pk=course_id)
+
+    submission = get_object_or_404(
+        Submission,
+        pk=submission_id,
+        enrollment__user=request.user,
+        enrollment__course=course
+    )
+
+    selected_ids = list(
+        submission.choices.values_list('id', flat=True)
+    )
+
+    total_score = 0
+    max_score = 0
+
+    for question in course.question_set.all():
+        max_score += question.grade
+
+        if question.is_get_score(selected_ids):
+            total_score += question.grade
+
+    grade = round(total_score * 100 / max_score) if max_score else 0
+
+    context = {
+        'course': course,
+        'submission': submission,
+        'choices': selected_ids,
+        'grade': grade,
+        'total_score': total_score,
+        'max_score': max_score,
+        'passed': grade >= 80
+    }
+
+    return render(
+        request,
+        'onlinecourse/exam_result_bootstrap.html',
+        context
+    )
